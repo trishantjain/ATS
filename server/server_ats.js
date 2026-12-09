@@ -50,7 +50,12 @@ const cors = require("cors");
 const { isDeepStrictEqual } = require("util");
 const { runTests } = require("./ATS/atsRunner2");
 // const { runTests } = require("./ATS/atsRunner");
-const { reportWriter, generateAllPassedReport } = require("./ATS/reportWriter");
+const {
+  reportWriter,
+  generateAllPassedReport,
+  generateTestedOkBatchReport,
+  generateTestedFansCombinedReport,
+} = require("./ATS/reportWriter");
 app.use(cors());
 
 // ======= LOGS =======
@@ -1274,6 +1279,70 @@ app.get("/api/tested-fans", async (req, res) => {
   }
 });
 
+app.post("/api/tested-fans/generate-combined-report", async (req, res) => {
+  const { fanIds } = req.body || {};
+
+  if (!Array.isArray(fanIds) || fanIds.length === 0) {
+    return res.status(400).json({
+      success: false,
+      error: "fanIds must be a non-empty array",
+    });
+  }
+
+  if (fanIds.length > 100) {
+    return res.status(400).json({
+      success: false,
+      error: "You can select a maximum of 100 fan records at a time",
+    });
+  }
+
+  const ids = [...new Set(fanIds.map((id) => String(id).trim()))];
+  const invalidIds = ids.filter((id) => !mongoose.Types.ObjectId.isValid(id));
+
+  if (invalidIds.length > 0) {
+    return res.status(400).json({
+      success: false,
+      error: "One or more fan record IDs are invalid",
+      invalidIds,
+    });
+  }
+
+  try {
+    const records = await TestedFan.find({ _id: { $in: ids } })
+      .select("_id fanTrayNo testedAt status summary steps reportNo")
+      .lean();
+    const recordsById = new Map(
+      records.map((record) => [String(record._id), record]),
+    );
+    const missingIds = ids.filter((id) => !recordsById.has(id));
+
+    if (missingIds.length > 0) {
+      return res.status(404).json({
+        success: false,
+        error: "One or more selected fan records were not found",
+        missingIds,
+      });
+    }
+
+    const selectedRecords = ids.map((id) => recordsById.get(id));
+    const report = await generateTestedFansCombinedReport(selectedRecords);
+
+    return res.json({
+      success: true,
+      message: `Generated one workbook with ${report.recordCount} fan report(s).`,
+      report,
+      timestamp: getFormattedDateTime(),
+    });
+  } catch (error) {
+    console.error("❌ Failed to generate combined Tested Fans report:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to generate the combined Tested Fans report",
+      details: error.message,
+    });
+  }
+});
+
 // ✅ FAN ASSEMBLY TEST API
 app.post("/api/tests/pdu-test", async (req, res) => {
   console.log("/api/tests/pdu-test API called");
@@ -2284,8 +2353,8 @@ app.get("/api/tested-controllers/:id/history", async (req, res) => {
 });
 
 // =====================================================
-// TESTED CONTROLLERS - GENERATE ALL-PASSED REPORTS
-// Generates reports only for selected registry records
+// TESTED CONTROLLERS - GENERATE A TESTED-OK BATCH REPORT
+// Assembly numbers are read from the selected backend registry records.
 // =====================================================
 app.post("/api/tested-controllers/generate-all-passed", async (req, res) => {
   const { controllerIds } = req.body || {};
@@ -2319,95 +2388,60 @@ app.post("/api/tested-controllers/generate-all-passed", async (req, res) => {
   }
 
   try {
-    // Fetch only the selected records
+    // Fetch only the selected records; accept legacy field names as well.
     const controllers = await TestedController.find({
       _id: { $in: ids },
     })
-      .select("_id controllerIp assemblyNo reportNo")
+      .select("_id controllerIp unitSerialNo assemblySrNo assemblyNo")
       .lean();
 
-    const foundIds = new Set(
-      controllers.map((controller) => String(controller._id)),
+    const controllersById = new Map(
+      controllers.map((controller) => [String(controller._id), controller]),
     );
+    const missingIds = ids.filter((id) => !controllersById.has(id));
 
-    const missingIds = ids.filter((id) => !foundIds.has(id));
-
-    const results = [];
-
-    // Generate sequentially to avoid overwhelming report generation
-    for (const id of ids) {
-      const controller = controllers.find((item) => String(item._id) === id);
-
-      if (!controller) {
-        results.push({
-          controllerId: id,
-          success: false,
-          error: "Controller not found",
-        });
-        continue;
-      }
-
-      if (!controller.reportNo || !String(controller.reportNo).trim()) {
-        results.push({
-          controllerId: id,
-          controllerIp: controller.controllerIp,
-          assemblyNo: controller.assemblyNo,
-          success: false,
-          error: "No reportNo is saved for this controller",
-        });
-        continue;
-      }
-
-      try {
-        const reportResult = await generateAllPassedReport(
-          String(controller.reportNo).trim(),
-        );
-
-        results.push({
-          controllerId: id,
-          controllerIp: controller.controllerIp,
-          assemblyNo: controller.assemblyNo,
-          reportNo: controller.reportNo,
-          success: true,
-          report: reportResult,
-        });
-      } catch (err) {
-        console.error(
-          `All-Passed report failed for ${controller.reportNo}:`,
-          err.message,
-        );
-
-        results.push({
-          controllerId: id,
-          controllerIp: controller.controllerIp,
-          assemblyNo: controller.assemblyNo,
-          reportNo: controller.reportNo,
-          success: false,
-          code: err.code,
-          error: err.message,
-        });
-      }
+    if (missingIds.length > 0) {
+      return res.status(404).json({
+        success: false,
+        error: "One or more selected controllers were not found",
+        missingIds,
+      });
     }
 
-    const succeeded = results.filter((item) => item.success).length;
-    const failed = results.length - succeeded;
+    const selectedControllers = ids.map((id) => controllersById.get(id));
+    const assemblyNumbers = selectedControllers.map(
+      (controller) =>
+        normalizeValue(controller.unitSerialNo) ||
+        normalizeValue(controller.assemblySrNo) ||
+        normalizeValue(controller.assemblyNo),
+    );
+    const recordsWithoutAssemblyNumber = selectedControllers
+      .filter((_, index) => !assemblyNumbers[index])
+      .map((controller) => String(controller._id));
+
+    if (recordsWithoutAssemblyNumber.length > 0) {
+      return res.status(400).json({
+        success: false,
+        error: "Assembly number is missing for one or more selected controllers",
+        controllerIds: recordsWithoutAssemblyNumber,
+      });
+    }
+
+    const report = await generateTestedOkBatchReport(assemblyNumbers);
 
     return res.json({
-      success: failed === 0,
-      message: `Generated ${succeeded} report(s); ${failed} failed.`,
+      success: true,
+      message: `Generated one Tested OK report for ${report.assemblyCount} controller(s).`,
       requested: ids.length,
-      succeeded,
-      failed,
-      missingIds,
-      results,
+      report,
       timestamp: getFormattedDateTime(),
     });
   } catch (err) {
-    console.error("❌ Bulk All-Passed report generation failed:", err);
+    console.error("❌ Tested OK batch report generation failed:", err);
 
     return res.status(500).json({
       success: false,
-      error: "Failed to generate selected All-Passed reports",
+      error: "Failed to generate the Tested OK batch report",
       details: err.message,
     });
   }

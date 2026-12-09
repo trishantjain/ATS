@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { ArrowLeft, FileSpreadsheet, RefreshCw } from "lucide-react";
 import { Button } from "../components/ui/button";
+import { Checkbox } from "../components/ui/checkbox";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 const PAGE_SIZE = 20;
@@ -16,6 +17,8 @@ export default function TestedFans() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [expandedRecordId, setExpandedRecordId] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [generatingReport, setGeneratingReport] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -58,6 +61,70 @@ export default function TestedFans() {
     setExpandedRecordId((currentId) => (currentId === recordId ? null : recordId));
   };
 
+  const allPageSelected =
+    records.length > 0 &&
+    records.every((record) => selectedIds.includes(record._id));
+  const somePageSelected = records.some((record) =>
+    selectedIds.includes(record._id),
+  );
+  const pageCheckboxState = allPageSelected
+    ? true
+    : somePageSelected
+      ? "indeterminate"
+      : false;
+
+  const toggleSelectPage = (checked) => {
+    setSelectedIds((current) => {
+      if (checked) {
+        return [
+          ...new Set([...current, ...records.map((record) => record._id)]),
+        ];
+      }
+
+      return current.filter(
+        (id) => !records.some((record) => record._id === id),
+      );
+    });
+  };
+
+  const toggleSelectRecord = (recordId, checked) => {
+    setSelectedIds((current) =>
+      checked
+        ? [...new Set([...current, recordId])]
+        : current.filter((id) => id !== recordId),
+    );
+  };
+
+  const generateCombinedReport = async () => {
+    if (selectedIds.length === 0 || generatingReport) return;
+
+    setGeneratingReport(true);
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/tested-fans/generate-combined-report`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fanIds: selectedIds }),
+        },
+      );
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Failed to generate the combined fan report");
+      }
+
+      alert(
+        `${data.message}\nSaved to: ${data.report?.filePath || "fan reports folder"}`,
+      );
+    } catch (reportError) {
+      alert(reportError.message || "Failed to generate the combined fan report");
+    } finally {
+      setGeneratingReport(false);
+    }
+  };
+
   return (
     <main className="min-h-screen px-4 py-6 bg-slate-950 text-slate-100 sm:px-8">
       <div className="mx-auto max-w-7xl">
@@ -80,15 +147,27 @@ export default function TestedFans() {
             </div>
           </div>
 
-          <Button
-            variant="outline"
-            onClick={() => setRefreshKey((key) => key + 1)}
-            disabled={loading}
-            className="border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800"
-          >
-            <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={generateCombinedReport}
+              disabled={selectedIds.length === 0 || generatingReport}
+              className="bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-50"
+            >
+              <FileSpreadsheet className="mr-2 h-4 w-4" />
+              {generatingReport
+                ? "Generating..."
+                : `Generate Combined Report${selectedIds.length ? ` (${selectedIds.length})` : ""}`}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setRefreshKey((key) => key + 1)}
+              disabled={loading}
+              className="border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800"
+            >
+              <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+              Refresh
+            </Button>
+          </div>
         </header>
 
         <section className="overflow-hidden border rounded-xl border-slate-800 bg-slate-900/60">
@@ -110,6 +189,16 @@ export default function TestedFans() {
               <table className="w-full min-w-[900px] text-left text-xs">
                 <thead className="bg-slate-950/70 text-slate-400">
                   <tr>
+                    <th className="w-10 px-4 py-3 font-medium">
+                      <Checkbox
+                        checked={pageCheckboxState}
+                        onCheckedChange={(checked) =>
+                          toggleSelectPage(checked === true)
+                        }
+                        aria-label="Select all fan records on this page"
+                        className="h-4 w-4 cursor-pointer transition-colors data-[state=checked]:text-white [&_svg]:!text-white [&_svg]:!stroke-white"
+                      />
+                    </th>
                     <th className="px-4 py-3 font-medium">Fan Tray No.</th>
                     <th className="px-4 py-3 font-medium">Result</th>
                     <th className="px-4 py-3 font-medium">Fans Passed</th>
@@ -127,7 +216,9 @@ export default function TestedFans() {
                     return (
                       <Fragment key={record._id}>
                         <tr
-                          className="cursor-pointer text-slate-300 hover:bg-slate-800/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500"
+                          className={`cursor-pointer text-slate-300 hover:bg-slate-800/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 ${
+                            selectedIds.includes(record._id) ? "bg-indigo-500/10" : ""
+                          }`}
                           tabIndex={0}
                           aria-expanded={isExpanded}
                           aria-label={`Fan tray ${record.fanTrayNo}: ${record.status}. Toggle individual fan results.`}
@@ -139,6 +230,21 @@ export default function TestedFans() {
                             }
                           }}
                         >
+                          <td className="px-4 py-3">
+                            <span
+                              className="inline-flex"
+                              onClick={(event) => event.stopPropagation()}
+                            >
+                              <Checkbox
+                                checked={selectedIds.includes(record._id)}
+                                onCheckedChange={(checked) =>
+                                  toggleSelectRecord(record._id, checked === true)
+                                }
+                                aria-label={`Select fan tray ${record.fanTrayNo}`}
+                                className="h-4 w-4 cursor-pointer transition-colors data-[state=checked]:text-white [&_svg]:!text-white [&_svg]:!stroke-white"
+                              />
+                            </span>
+                          </td>
                           <td className="px-4 py-3 font-medium text-white">
                             {record.fanTrayNo}
                           </td>
@@ -169,7 +275,7 @@ export default function TestedFans() {
                         </tr>
                         {isExpanded && (
                           <tr key={`${record._id}-details`} className="bg-slate-950/50">
-                            <td colSpan={7} className="px-6 py-4">
+                            <td colSpan={8} className="px-6 py-4">
                               <h3 className="mb-3 text-xs font-semibold text-slate-200">
                                 Individual fan results
                               </h3>

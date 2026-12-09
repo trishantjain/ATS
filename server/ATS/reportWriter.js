@@ -66,6 +66,90 @@ async function generateFanMainReport({
   await workbook.xlsx.writeFile(path.join(mainDir, fileName));
 }
 
+async function generateTestedFansCombinedReport(fanRecords) {
+  if (!Array.isArray(fanRecords) || fanRecords.length === 0) {
+    throw new Error("At least one tested fan record is required");
+  }
+
+  const fanTrayNumbers = fanRecords.map((record) =>
+    String(record?.fanTrayNo ?? "").trim(),
+  );
+  if (fanTrayNumbers.some((fanTrayNo) => !fanTrayNo)) {
+    throw new Error("Every selected fan record must have a fan tray number");
+  }
+
+  const templatePath = path.join(
+    __dirname,
+    "./template/fan_testedok_template.xlsx",
+  );
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.readFile(templatePath);
+
+  const templateWorksheet = workbook.worksheets[0];
+  if (!templateWorksheet) {
+    throw new Error("The fan report template does not contain a worksheet");
+  }
+
+  const serialSlots = [];
+  const dataStartRow = 12;
+
+  for (const [serialColumn, trayColumn] of [
+    ["A", "B"],
+    ["D", "E"],
+  ]) {
+    for (let row = dataStartRow; row <= templateWorksheet.rowCount; row++) {
+      const serialNumber = templateWorksheet.getCell(
+        `${serialColumn}${row}`,
+      ).value;
+
+      if (
+        serialNumber !== null &&
+        serialNumber !== undefined &&
+        serialNumber !== ""
+      ) {
+        serialSlots.push(`${trayColumn}${row}`);
+      }
+    }
+  }
+
+  if (fanTrayNumbers.length > serialSlots.length) {
+    throw new Error(
+      `The fan tested OK template supports up to ${serialSlots.length} fan tray numbers`,
+    );
+  }
+
+  serialSlots.forEach((slot, index) => {
+    templateWorksheet.getCell(slot).value = fanTrayNumbers[index] || null;
+  });
+
+  const outputDir = path.join(
+    __dirname,
+    "..",
+    DESTINATION_MAP.fan,
+    "combined-reports",
+  );
+  await fs.promises.mkdir(outputDir, { recursive: true });
+
+  const generatedAt = new Date().toISOString().replace(/[:.]/g, "-");
+  const fileName = `TestedFans-${generatedAt}.xlsx`;
+  const filePath = path.join(outputDir, fileName);
+  const temporaryPath = `${filePath}.tmp`;
+
+  try {
+    await workbook.xlsx.writeFile(temporaryPath);
+    await fs.promises.rename(temporaryPath, filePath);
+  } catch (error) {
+    await fs.promises.unlink(temporaryPath).catch(() => {});
+    throw error;
+  }
+
+  return {
+    fileName,
+    filePath,
+    recordCount: fanRecords.length,
+  };
+}
+
 async function reportWriter({
   runResult,
   destination,
@@ -116,7 +200,11 @@ async function reportWriter({
     templatePath = path.join(__dirname, "./template/green-pcb_template.xlsx");
     reportNo = await getNextReportNumber("iMoni-Base");
   } else {
-    templatePath = path.join(__dirname, "./template/srms_template.xlsx");
+    // templatePath = path.join(__dirname, "./template/srms_template.xlsx");
+    templatePath = path.join(
+      __dirname,
+      "./template/iMoni_testedok_template.xlsx",
+    );
     reportNo = await getNextReportNumber("iMoni-SRMS");
   }
 
@@ -414,6 +502,90 @@ async function reportWriter({
   };
 }
 
+async function generateTestedOkBatchReport(assemblyNumbers) {
+  const templatePath = path.join(
+    __dirname,
+    "./template/iMoni_testedok_template.xlsx",
+  );
+  const outputDir = path.join(
+    __dirname,
+    "..",
+    DESTINATION_MAP.iMoni,
+    REPORT_SUBDIR_MAP["full-controller"],
+    "AllPassed",
+  );
+
+  if (!Array.isArray(assemblyNumbers) || assemblyNumbers.length === 0) {
+    throw new Error("At least one assembly number is required");
+  }
+
+  const normalizedAssemblyNumbers = assemblyNumbers.map((assemblyNumber) =>
+    String(assemblyNumber ?? "").trim(),
+  );
+  if (normalizedAssemblyNumbers.some((assemblyNumber) => !assemblyNumber)) {
+    throw new Error("Every selected controller must have an assembly number");
+  }
+
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.readFile(templatePath);
+
+  const worksheet = workbook.worksheets[0];
+  if (!worksheet) {
+    throw new Error("The tested OK template does not contain a worksheet");
+  }
+
+  const serialSlots = [];
+  const dataStartRow = 12;
+
+  for (const [serialColumn, assemblyColumn] of [
+    ["A", "B"],
+    ["D", "E"],
+  ]) {
+    for (let row = dataStartRow; row <= worksheet.rowCount; row++) {
+      const serialNumber = worksheet.getCell(`${serialColumn}${row}`).value;
+
+      if (
+        serialNumber !== null &&
+        serialNumber !== undefined &&
+        serialNumber !== ""
+      ) {
+        serialSlots.push(`${assemblyColumn}${row}`);
+      }
+    }
+  }
+
+  if (normalizedAssemblyNumbers.length > serialSlots.length) {
+    throw new Error(
+      `The tested OK template supports up to ${serialSlots.length} assembly numbers`,
+    );
+  }
+
+  serialSlots.forEach((slot, index) => {
+    worksheet.getCell(slot).value = normalizedAssemblyNumbers[index] || null;
+  });
+
+  await fs.promises.mkdir(outputDir, { recursive: true });
+
+  const generatedAt = new Date().toISOString().replace(/[:.]/g, "-");
+  const fileName = `iMoni-TestedOK-${generatedAt}.xlsx`;
+  const filePath = path.join(outputDir, fileName);
+  const temporaryPath = `${filePath}.tmp`;
+
+  try {
+    await workbook.xlsx.writeFile(temporaryPath);
+    await fs.promises.rename(temporaryPath, filePath);
+  } catch (error) {
+    await fs.promises.unlink(temporaryPath).catch(() => {});
+    throw error;
+  }
+
+  return {
+    fileName,
+    filePath,
+    assemblyCount: normalizedAssemblyNumbers.length,
+  };
+}
+
 // ================= ALL PASSED REPORT (MANUAL, ONE PER TEST RUN) =================
 // runId === reportNo of the actual report. It is unique (persistent counter),
 // so it identifies one test run. The hardware data used for the All-Passed
@@ -612,4 +784,9 @@ async function generateAllPassedReport(runId) {
   return { ...result, alreadyGenerated: false };
 }
 
-module.exports = { reportWriter, generateAllPassedReport };
+module.exports = {
+  reportWriter,
+  generateAllPassedReport,
+  generateTestedOkBatchReport,
+  generateTestedFansCombinedReport,
+};

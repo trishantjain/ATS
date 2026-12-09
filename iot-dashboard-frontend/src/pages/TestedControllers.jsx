@@ -436,7 +436,7 @@ const ControllersTable = memo(function ControllersTable({
   openDetails,
   openEditForm,
   openHistory,
-  generateSelectedAllPassedReports,
+  generateSelectedTestedOkReport,
   generatingReports,
   loading,
   error,
@@ -759,14 +759,14 @@ const ControllersTable = memo(function ControllersTable({
                             <DropdownMenuItem
                               disabled={generatingReports}
                               onClick={() =>
-                                generateSelectedAllPassedReports([
+                                generateSelectedTestedOkReport([
                                   controller._id,
                                 ])
                               }
                               className={`cursor-pointer ${t.dropdownItemHover}`}
                             >
                               <FileSpreadsheet className="w-4 h-4 mr-2 text-emerald-500" />
-                              Generate All-Passed Report
+                              Generate Tested OK Report
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -993,7 +993,7 @@ export default function TestedControllers() {
     }
   };
 
-  const generateSelectedAllPassedReports = async (ids = selectedIds) => {
+  const generateSelectedTestedOkReport = async (ids = selectedIds) => {
     if (!ids.length || generatingReports) return;
 
     setGeneratingReports(true);
@@ -1015,16 +1015,16 @@ export default function TestedControllers() {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || "Failed to generate reports");
+        throw new Error(data.error || "Failed to generate the Tested OK report");
       }
 
       alert(
         data.message ||
-        `All-Passed reports generated for ${ids.length} controller(s).`,
+        `Tested OK report generated for ${ids.length} controller(s).`,
       );
     } catch (err) {
-      console.error("All-Passed report generation failed:", err);
-      alert(err.message || "Failed to generate All-Passed reports.");
+      console.error("Tested OK report generation failed:", err);
+      alert(err.message || "Failed to generate the Tested OK report.");
     } finally {
       setGeneratingReports(false);
     }
@@ -1532,13 +1532,13 @@ export default function TestedControllers() {
 
             <Button
               disabled={selectedIds.length === 0 || generatingReports}
-              onClick={() => generateSelectedAllPassedReports()}
+              onClick={() => generateSelectedTestedOkReport()}
               className="gap-2 text-white bg-indigo-500 h-9 hover:bg-indigo-400 disabled:opacity-50"
             >
               <FileSpreadsheet className="w-4 h-4" />
               {generatingReports
                 ? "Generating..."
-                : `Generate All-Passed Reports${selectedIds.length ? ` (${selectedIds.length})` : ""
+                : `Generate Tested OK Report${selectedIds.length ? ` (${selectedIds.length})` : ""
                 }`}
             </Button>
           </div>
@@ -1650,11 +1650,11 @@ export default function TestedControllers() {
                 <Button
                   size="sm"
                   disabled={generatingReports}
-                  onClick={() => generateSelectedAllPassedReports()}
+                  onClick={() => generateSelectedTestedOkReport()}
                   className="h-8 gap-1.5 border border-indigo-500/30 bg-indigo-500/10 text-xs text-indigo-500 hover:bg-indigo-500/20"
                 >
                   <FileSpreadsheet className="h-3.5 w-3.5" />
-                  {generatingReports ? "Generating..." : "Generate All-Passed"}
+                  {generatingReports ? "Generating..." : "Generate Tested OK"}
                 </Button>{" "}
                 <Button
                   variant="ghost"
@@ -1682,7 +1682,7 @@ export default function TestedControllers() {
             openDetails={openDetails}
             openEditForm={openEditForm}
             openHistory={openHistory}
-            generateSelectedAllPassedReports={generateSelectedAllPassedReports}
+            generateSelectedTestedOkReport={generateSelectedTestedOkReport}
             generatingReports={generatingReports}
             loading={loading}
             error={error}
