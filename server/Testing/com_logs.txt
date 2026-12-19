@@ -1,0 +1,169 @@
+[BOOT+265s] I (266620) SMARTCAM: DAY CMD
+[BOOT+265s] I (266620) SMARTCAM: DAY CAPTURE COMMAND
+[BOOT+265s] I (266620) SMARTCAM: ===== DAY MODE =====
+[BOOT+266s] I (266640) ov5640: Set PLL: bypass: 0, multiplier: 200, sys_div: 4, pre_div: 2, root_2x: 0, pclk_root_div: 2, pclk_manual: 1, pclk_div: 4
+[BOOT+266s] I (266640) ov5640: Calculated XVCLK: 10000000 Hz, REFIN: 5000000 Hz, VCO: 1000000000 Hz, PLL_CLK: 100000000 Hz, SYSCLK: 25000000 Hz, PCLK: 6250000 Hz
+[BOOT+266s] I (266660) SMARTCAM: IR OFF
+[BOOT+270s] W (271170) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+274s] W (275270) cam_hal: Failed to get frame: timeout
+[BOOT+278s] W (279370) cam_hal: Failed to get frame: timeout
+[BOOT+282s] W (283470) cam_hal: Failed to get frame: timeout
+[BOOT+286s] W (287570) cam_hal: Failed to get frame: timeout
+[BOOT+291s] W (291670) cam_hal: Failed to get frame: timeout
+[BOOT+295s] W (295770) cam_hal: Failed to get frame: timeout
+[BOOT+299s] W (299870) cam_hal: Failed to get frame: timeout
+[BOOT+303s] W (303970) cam_hal: Failed to get frame: timeout
+[BOOT+307s] W (308070) cam_hal: Failed to get frame: timeout
+[BOOT+311s] W (312170) cam_hal: Failed to get frame: timeout
+[BOOT+315s] W (316270) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+319s] W (320370) cam_hal: Failed to get frame: timeout
+[BOOT+319s] E (320370) SMARTCAM: Capture FAILED
+[BOOT+319s] I (320370) SMARTCAM: DAY CMD
+[BOOT+319s] I (320370) SMARTCAM: DAY CAPTURE COMMAND
+[BOOT+319s] I (320370) SMARTCAM: ===== DAY MODE =====
+[BOOT+319s] I (320380) ov5640: Set PLL: bypass: 0, multiplier: 200, sys_div: 4, pre_div: 2, root_2x: 0, pclk_root_div: 2, pclk_manual: 1, pclk_div: 4
+[BOOT+319s] I (320380) ov5640: Calculated XVCLK: 10000000 Hz, REFIN: 5000000 Hz, VCO: 1000000000 Hz, PLL_CLK: 100000000 Hz, SYSCLK: 25000000 Hz, PCLK: 6250000 Hz
+[BOOT+319s] I (320410) SMARTCAM: IR OFF
+[BOOT+324s] W (324910) cam_hal: Failed to get frame: timeout
+[BOOT+328s] W (329010) cam_hal: Failed to get frame: timeout
+[BOOT+332s] W (333110) cam_hal: Failed to get frame: timeout
+[BOOT+336s] W (337210) cam_hal: Failed to get frame: timeout
+[BOOT+340s] W (341310) cam_hal: Failed to get frame: timeout
+[BOOT+344s] W (345410) cam_hal: Failed to get frame: timeout
+[BOOT+348s] W (349510) cam_hal: Failed to get frame: timeout
+[BOOT+352s] W (353610) cam_hal: Failed to get frame: timeout
+[BOOT+357s] W (357710) cam_hal: Failed to get frame: timeout
+[BOOT+361s] W (361810) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+365s] W (365910) cam_hal: Failed to get frame: timeout
+[BOOT+369s] W (370010) cam_hal: Failed to get frame: timeout
+[BOOT+373s] W (374110) cam_hal: Failed to get frame: timeout
+[BOOT+373s] E (374110) SMARTCAM: Capture FAILED
+[BOOT+373s] I (374110) SMARTCAM: NIGHT CMD
+[BOOT+373s] I (374110) SMARTCAM: NIGHT CAPTURE COMMAND
+[BOOT+373s] I (374110) SMARTCAM: ===== NIGHT MODE =====
+[BOOT+373s] I (374130) ov5640: Set PLL: bypass: 0, multiplier: 200, sys_div: 4, pre_div: 2, root_2x: 0, pclk_root_div: 2, pclk_manual: 1, pclk_div: 4
+[BOOT+373s] I (374130) ov5640: Calculated XVCLK: 10000000 Hz, REFIN: 5000000 Hz, VCO: 1000000000 Hz, PLL_CLK: 100000000 Hz, SYSCLK: 25000000 Hz, PCLK: 6250000 Hz
+[BOOT+373s] I (374160) SMARTCAM: NIGHT PROFILE APPLIED
+[BOOT+373s] I (374160) SMARTCAM: IR FLASH ON
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+378s] W (378660) cam_hal: Failed to get frame: timeout
+[BOOT+382s] W (382760) cam_hal: Failed to get frame: timeout
+[BOOT+386s] W (386860) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+390s] W (390960) cam_hal: Failed to get frame: timeout
+[BOOT+394s] W (395060) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+398s] W (399160) cam_hal: Failed to get frame: timeout
+[BOOT+402s] W (403260) cam_hal: Failed to get frame: timeout
+[BOOT+406s] W (407360) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+410s] W (411460) cam_hal: Failed to get frame: timeout
+[BOOT+414s] W (415560) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+419s] W (419660) cam_hal: Failed to get frame: timeout
+[BOOT+423s] W (423760) cam_hal: Failed to get frame: timeout
+[BOOT+427s] W (427860) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+431s] W (431960) cam_hal: Failed to get frame: timeout
+[BOOT+435s] W (436060) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+439s] W (440160) cam_hal: Failed to get frame: timeout
+[BOOT+439s] W (440160) SMARTCAM: FAULT SET 0x04 (mask now 0x06)
+[BOOT+439s] E (440160) SMARTCAM: Capture FAILED
+[BOOT+439s] I (440160) SMARTCAM: NIGHT CMD
+[BOOT+439s] I (440160) SMARTCAM: NIGHT CAPTURE COMMAND
+[BOOT+439s] I (440160) SMARTCAM: ===== NIGHT MODE =====
+[BOOT+439s] I (440180) ov5640: Set PLL: bypass: 0, multiplier: 200, sys_div: 4, pre_div: 2, root_2x: 0, pclk_root_div: 2, pclk_manual: 1, pclk_div: 4
+[BOOT+439s] I (440180) ov5640: Calculated XVCLK: 10000000 Hz, REFIN: 5000000 Hz, VCO: 1000000000 Hz, PLL_CLK: 100000000 Hz, SYSCLK: 25000000 Hz, PCLK: 6250000 Hz
+[BOOT+439s] I (440210) SMARTCAM: NIGHT PROFILE APPLIED
+[BOOT+439s] I (440210) SMARTCAM: IR FLASH ON
+[BOOT+444s] W (444710) cam_hal: Failed to get frame: timeout
+[BOOT+448s] W (448810) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+452s] W (452910) cam_hal: Failed to get frame: timeout
+[BOOT+456s] W (457010) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+460s] W (461110) cam_hal: Failed to get frame: timeout
+[BOOT+464s] W (465210) cam_hal: Failed to get frame: timeout
+[BOOT+468s] W (469310) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+472s] W (473410) cam_hal: Failed to get frame: timeout
+[BOOT+476s] W (477510) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+480s] W (481610) cam_hal: Failed to get frame: timeout
+[BOOT+485s] W (485710) cam_hal: Failed to get frame: timeout
+[BOOT+489s] W (489810) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+493s] W (493910) cam_hal: Failed to get frame: timeout
+[BOOT+497s] W (498010) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+501s] W (502110) cam_hal: Failed to get frame: timeout
+[BOOT+505s] W (506210) cam_hal: Failed to get frame: timeout
+[BOOT+505s] E (506210) SMARTCAM: Capture FAILED
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+[BOOT+57s] W (58528) cam_hal: Failed to get frame: timeout
+[BOOT+61s] W (62628) cam_hal: Failed to get frame: timeout
+[BOOT+66s] W (66728) cam_hal: Failed to get frame: timeout
+[BOOT+70s] W (70828) cam_hal: Failed to get frame: timeout
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses

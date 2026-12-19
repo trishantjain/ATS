@@ -26,11 +26,59 @@ import re
 import serial
 
 
-PORT = "COM19"   # override via argv[1]
+PORT = "COM5"   # override via argv[1]
 BAUD = 921600
 
 START_RE = re.compile(rb"---START_JPG---\[(\d{8})\]\n")
 END_MARKER = b"\n---END_JPG---\n"
+
+import threading
+
+
+class ComPortLogWriter:
+    def __init__(
+        self,
+        port,
+        log_file="com_logs.txt",
+        baud=115200,
+        timeout=0.2,
+    ):
+        self.port = port
+        self.log_file = log_file
+        self.ser = serial.Serial(port, baud, timeout=timeout)
+        self.stop_event = threading.Event()
+
+        self.thread = threading.Thread(
+            target=self._read_and_write,
+            daemon=True,
+        )
+        self.thread.start()
+
+    def _read_and_write(self):
+        with open(
+            self.log_file,
+            "a",
+            encoding="utf-8",
+            newline="",
+        ) as output_file:
+            while not self.stop_event.is_set():
+                try:
+                    data = self.ser.read(4096)
+                except serial.SerialException:
+                    if not self.stop_event.is_set():
+                        print(f"Error reading from {self.port}")
+                    break
+
+                if data:
+                    # Convert the received bytes to a string.
+                    text = data.decode("utf-8", errors="replace")
+                    output_file.write(text)
+                    output_file.flush()
+
+    def close(self):
+        self.stop_event.set()
+        self.ser.close()
+        self.thread.join(timeout=3)
 
 
 class SmartcamLink:
@@ -318,7 +366,14 @@ SMARTCAM UART tester
 
 def main():
     port = sys.argv[1] if len(sys.argv) > 1 else PORT
+    log_port = "COM14"
     link = SmartcamLink(port)
+    log_writer = ComPortLogWriter(
+        log_port,
+        log_file="com_logs.txt",
+        baud=115200,
+    )
+    
     print(f"Connected to {port} @ {BAUD}")
 
     try:
@@ -374,6 +429,7 @@ def main():
             else:
                 print("unknown choice")
     finally:
+        log_writer.close()
         link.close()
 
 

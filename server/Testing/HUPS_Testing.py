@@ -181,6 +181,8 @@ def read_serial_as_hex(
                 # Read one byte at a time
                 # Read available incoming data
                 data = ser.read(ser.in_waiting or 1)
+                
+                print("Data: ", data)
 
                 if not data:
                     continue
@@ -330,10 +332,10 @@ def read_serial_as_hex(
                         "".join(hups_pkt[:3])
                     )
 
-                    print(
-                        "HUPS Incoming checksum: "
-                        f"{modbus_crc16(hups_pkt_bytes):04X}"
-                    )
+                    # print(
+                    #     "HUPS Incoming checksum: "
+                    #     f"{modbus_crc16(hups_pkt_bytes):04X}"
+                    # )
 
                     # Generate response checksum
 
@@ -345,10 +347,10 @@ def read_serial_as_hex(
                         resp_pkt_bytes
                     )
 
-                    print(
-                        f"Checksum: "
-                        f"{checksum:04X}"
-                    )
+                    # print(
+                    #     f"Checksum: "
+                    #     f"{checksum:04X}"
+                    # )
 
                     # =================================================
                     # FINAL BINARY RESPONSE
@@ -366,10 +368,10 @@ def read_serial_as_hex(
                         response
                     )
 
-                    print(
-                        f"Binary Response Packet: "
-                        f"{response}"
-                    )
+                    # print(
+                    #     f"Binary Response Packet: "
+                    #     f"{response}"
+                    # )
 
                     # Send existing binary response
 
@@ -378,7 +380,7 @@ def read_serial_as_hex(
                     )
 
                     print(
-                        "Binary response sent\n"
+                        # "Binary response sent\n"
                     )
 
     except serial.SerialException as e:
